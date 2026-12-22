@@ -30,6 +30,6 @@
 	},
 	"devDependencies": {
 		"acorn": "^8.19.2",
-		"sass": "^1.109.0"
+		"sass": "^2.2.0"
 	}
 }

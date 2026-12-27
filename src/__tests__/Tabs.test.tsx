@@ -138,6 +138,24 @@ describe('Tabs', () => {
       expect(ui.tab3.get()).toHaveAttribute('aria-selected', 'false')
     })
 
+    it('should skip a disabled first tab without warning', () => {
+      cleanup()
+      const warnSpy = vi.spyOn(console, 'warn')
+      try {
+        displayComponentWithFirstTabDisabled()
+
+        expect(ui.tab1.get()).toHaveAttribute('aria-selected', 'false')
+        expect(ui.tab1.get()).toHaveAttribute('tabindex', '-1')
+        expect(ui.tab2.get()).toHaveAttribute('aria-selected', 'true')
+        expect(ui.tab2.get()).toHaveAttribute('tabindex', '0')
+        expect(ui.tabPanel1Content.query()).not.toBeInTheDocument()
+        expect(ui.tabPanel2Content.get()).toBeInTheDocument()
+        expect(warnSpy).not.toHaveBeenCalled()
+      } finally {
+        warnSpy.mockRestore()
+      }
+    })
+
     it('should show the first tab panel', () => {
       expect(ui.tabPanel1Content.get()).toBeInTheDocument()
       expect(ui.tabPanel2Content.query()).not.toBeInTheDocument()

@@ -34,6 +34,7 @@ export interface TabsProps {
   classNames?: TabsClassNames
   dir?: Direction
   focusOnInit?: boolean
+  loop?: boolean
   onSelect?: (index: number, lastIndex: number) => void
   onNameSelect?: (name?: string, lastName?: string) => void
   orientation?: 'horizontal' | 'vertical'
@@ -47,6 +48,7 @@ const Tabs = ({
   classNames,
   dir,
   focusOnInit,
+  loop = true,
   onNameSelect,
   onSelect,
   orientation = 'horizontal',
@@ -100,7 +102,12 @@ const Tabs = ({
       return
     }
 
-    const nextIndex = getNextIndex(currentFocusIndex.current, tabProps)
+    const focusedIndex = currentFocusIndex.current
+    const nextIndex = getNextIndex(focusedIndex, tabProps)
+    if (!loop && nextIndex <= focusedIndex) {
+      return
+    }
+
     const nextName = tabNames[nextIndex]
 
     if (autoActivate) {
@@ -109,14 +116,19 @@ const Tabs = ({
       currentFocusIndex.current = nextIndex
       tabRefs.current[nextIndex].focus()
     }
-  }, [autoActivate, handleSelect, tabNames, tabProps])
+  }, [autoActivate, handleSelect, loop, tabNames, tabProps])
 
   const selectPrevious = useCallback(() => {
     if (tabProps.every((tab) => tab.disabled)) {
       return
     }
 
-    const previousIndex = getPreviousIndex(currentFocusIndex.current, tabProps)
+    const focusedIndex = currentFocusIndex.current
+    const previousIndex = getPreviousIndex(focusedIndex, tabProps)
+    if (!loop && previousIndex >= focusedIndex) {
+      return
+    }
+
     const previousName = tabNames[previousIndex]
 
     if (autoActivate) {
@@ -125,7 +137,7 @@ const Tabs = ({
       currentFocusIndex.current = previousIndex
       tabRefs.current[previousIndex].focus()
     }
-  }, [autoActivate, handleSelect, tabNames, tabProps])
+  }, [autoActivate, handleSelect, loop, tabNames, tabProps])
 
   const selectFirst = useCallback(() => {
     if (tabProps.every((tab) => tab.disabled)) {

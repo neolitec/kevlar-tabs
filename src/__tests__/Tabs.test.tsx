@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { byRole, byText } from 'testing-library-selector'
 import {
   displayComponent,
+  displayComponentWithAllTabsDisabled,
   displayComponentWithAsyncTab,
   displayComponentWithControls,
   displayComponentWithCustomClassNames,
@@ -142,6 +143,46 @@ describe('Tabs', () => {
       expect(ui.tabPanel1Content.get()).toBeInTheDocument()
       expect(ui.tabPanel2Content.query()).not.toBeInTheDocument()
       expect(ui.tabPanel3Content.query()).not.toBeInTheDocument()
+    })
+  })
+
+  describe('when the first tab is disabled without an explicit selection', () => {
+    let warnSpy: ReturnType<typeof vi.spyOn>
+
+    beforeEach(() => {
+      cleanup()
+      warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      displayComponentWithFirstTabDisabled({ focusOnInit: true })
+    })
+
+    afterEach(() => {
+      warnSpy.mockRestore()
+    })
+
+    it('should select and focus the first enabled tab without warning', () => {
+      expect(ui.tab1.get()).toHaveAttribute('aria-selected', 'false')
+      expect(ui.tab1.get()).toHaveAttribute('tabindex', '-1')
+      expect(ui.tab2.get()).toHaveAttribute('aria-selected', 'true')
+      expect(ui.tab2.get()).toHaveAttribute('tabindex', '0')
+      expect(ui.tab2.get()).toHaveFocus()
+      expect(ui.tab3.get()).toHaveAttribute('aria-selected', 'false')
+      expect(ui.tabPanel1Content.query()).not.toBeInTheDocument()
+      expect(ui.tabPanel2Content.get()).toBeVisible()
+      expect(warnSpy).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('when all tabs are disabled without an explicit selection', () => {
+    beforeEach(() => {
+      cleanup()
+      displayComponentWithAllTabsDisabled()
+    })
+
+    it('should preserve the existing first-tab fallback', () => {
+      expect(ui.tab1.get()).toHaveAttribute('aria-selected', 'true')
+      expect(ui.tab2.get()).toHaveAttribute('aria-selected', 'false')
+      expect(ui.tab3.get()).toHaveAttribute('aria-selected', 'false')
+      expect(ui.tabPanel1Content.get()).toBeVisible()
     })
   })
 

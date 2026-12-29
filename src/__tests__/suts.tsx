@@ -144,6 +144,23 @@ export function displayComponentWithFirstTabDisabled(
   )
 }
 
+export function displayComponentWithAllTabsDisabled(
+  props: Partial<TabsProps> = {}
+) {
+  return render(
+    <Tabs {...props}>
+      <TabList>
+        <Tab disabled>Tab 1</Tab>
+        <Tab disabled>Tab 2</Tab>
+        <Tab disabled>Tab 3</Tab>
+      </TabList>
+      <TabPanel>Tab 1 content</TabPanel>
+      <TabPanel>Tab 2 content</TabPanel>
+      <TabPanel>Tab 3 content</TabPanel>
+    </Tabs>
+  )
+}
+
 export function displayComponentWithLastTabDisabled(
   props: Partial<TabsProps> = {}
 ) {

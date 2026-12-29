@@ -212,6 +212,7 @@ CustomTab.displayName = 'Tab'
 
  - Works uncontrolled out of the box, or driven from your own state with `selected` (by index or by name) and the `onSelect`/`onNameSelect` callbacks
  - Named tabs (`name` prop) so selection and callbacks don't depend on array position
+ - Without `selected`, the first enabled tab is initially selected when one exists
  - An invalid `selected` — an out-of-range index, an unknown name — falls back to the first non-disabled tab instead of rendering nothing, and says so in a development-only warning
  - Manual `index` override on `TabPanel`, for when a panel can't be defined in the same position as its tab
  - Panels render lazily and then stay mounted: a panel's children only render the first time it becomes active, and stay in the DOM afterwards, so scroll position, form input and fetched data survive a tab switch

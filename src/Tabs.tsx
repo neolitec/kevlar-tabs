@@ -300,20 +300,21 @@ function computeState(
     }
     return fallbackState(tabProps, `no tab is named "${selected}"`)
   }
-  return { index: 0, name: tabProps[0]?.name }
+  return fallbackState(tabProps)
 }
 
 // The library ships without node's ambient types: `process.env.NODE_ENV` is
 // left in the bundle for the consumer's bundler to substitute and eliminate.
 declare const process: { env: { NODE_ENV?: string } }
 
-function fallbackState(tabProps: TabProps[], reason: string) {
+function fallbackState(tabProps: TabProps[], reason?: string) {
   const index = Math.max(
     tabProps.findIndex((tab) => !tab.disabled),
     0,
   )
 
   if (
+    reason &&
     typeof process !== 'undefined' &&
     process.env.NODE_ENV !== 'production'
   ) {

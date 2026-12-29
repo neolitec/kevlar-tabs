@@ -12,6 +12,8 @@ export type TabPanelProps = {
   disabled?: boolean
   // Only used in the Tabs component to override the index of the tab panel.
   index?: number
+  // Mount children immediately, on first activation (default), or only while active.
+  mount?: 'eager' | 'lazy' | 'active'
   // The APG requires the panel itself to be focusable when it contains no
   // focusable element; pass a different value (e.g. -1) to opt out.
   tabIndex?: number
@@ -24,6 +26,7 @@ const TabPanel: FunctionComponent<TabPanelProps> = ({
   classNameActive,
   classNameDisabled,
   disabled,
+  mount = 'lazy',
   tabIndex = 0,
   ...divProps
 }) => {
@@ -37,6 +40,9 @@ const TabPanel: FunctionComponent<TabPanelProps> = ({
     setHasBeenActive(true)
   }
 
+  const showChildren =
+    active || mount === 'eager' || (mount === 'lazy' && hasBeenActive)
+
   return (
     <div
       role="tabpanel"
@@ -48,7 +54,7 @@ const TabPanel: FunctionComponent<TabPanelProps> = ({
       tabIndex={tabIndex}
       {...divProps}
     >
-      {(active || hasBeenActive) && children}
+      {showChildren && children}
     </div>
   )
 }

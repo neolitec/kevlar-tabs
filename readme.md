@@ -67,6 +67,17 @@ Panels are keyboard-focusable by default (`tabIndex={0}`), as [the APG recommend
 </TabPanel>
 ```
 
+### When panel content mounts
+
+Use the `mount` prop on each `TabPanel` to control when its children are in the DOM.
+The panel itself stays mounted and is hidden while inactive.
+
+| `mount` | When children mount |
+| --- | --- |
+| `"lazy"` (default) | On the first visit. Switching tabs preserves form values and other local state. |
+| `"eager"` | On the initial render, even for inactive panels. |
+| `"active"` | Only while the panel is active. Leaving the tab unmounts its children, so the next visit starts fresh. |
+
 ## Accessibility
 
 The components follow the [WAI-ARIA APG tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/): the roles, the states and the keyboard behaviour the pattern specifies are all implemented, with the one deviation noted below.
@@ -214,7 +225,7 @@ CustomTab.displayName = 'Tab'
  - Named tabs (`name` prop) so selection and callbacks don't depend on array position
  - An invalid `selected` — an out-of-range index, an unknown name — falls back to the first non-disabled tab instead of rendering nothing, and says so in a development-only warning
  - Manual `index` override on `TabPanel`, for when a panel can't be defined in the same position as its tab
- - Panels render lazily and then stay mounted: a panel's children only render the first time it becomes active, and stay in the DOM afterwards, so scroll position, form input and fetched data survive a tab switch
+ - By default, panels render lazily and then stay mounted. You can [change when each panel mounts its children](#when-panel-content-mounts).
  - Conditionally rendered tabs (`{condition && <Tab />}`) are skipped without breaking the pairing between tabs and panels
 
 ### Accessibility (WAI-ARIA Tabs pattern)

@@ -92,6 +92,7 @@ Every [Ladle](https://ladle.dev) story is scanned with [axe-core](https://github
 | Property | Type | Description |
 | --- | --- | --- |
 | `autoActivate` | `boolean` | (default: `true`) If true, moving keyboard focus with the arrow, Home or End keys also activates the focused tab. If false, those keys only move focus and the tab is activated with Enter, Space or a click, [as described in the APG](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/). |
+| `loop` | `boolean` | (default: `true`) Whether the arrow keys wrap between the first and last enabled tabs. Set `loop={false}` to stop at either end. Home and End still jump to the first and last enabled tabs. |
 | `focusOnInit` | `boolean` | (default: `false`) If true, the default selection tab takes the focus on init. |
 | `selected` | `number` \| `string` | The index or the name of the selected tab. |
 | `onSelect` | `function` | Callback function that is called when a tab is selected. Gives the index as a parameter. |

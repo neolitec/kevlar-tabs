@@ -107,7 +107,7 @@ const Tabs = ({
       handleSelect(nextIndex, nextName)
     } else {
       currentFocusIndex.current = nextIndex
-      tabRefs.current[nextIndex].focus()
+      tabRefs.current[nextIndex]?.focus()
     }
   }, [autoActivate, handleSelect, tabNames, tabProps])
 
@@ -123,7 +123,7 @@ const Tabs = ({
       handleSelect(previousIndex, previousName)
     } else {
       currentFocusIndex.current = previousIndex
-      tabRefs.current[previousIndex].focus()
+      tabRefs.current[previousIndex]?.focus()
     }
   }, [autoActivate, handleSelect, tabNames, tabProps])
 
@@ -139,7 +139,7 @@ const Tabs = ({
       handleSelect(firstIndex, firstName)
     } else {
       currentFocusIndex.current = firstIndex
-      tabRefs.current[firstIndex].focus()
+      tabRefs.current[firstIndex]?.focus()
     }
   }, [autoActivate, handleSelect, tabNames, tabProps])
 
@@ -155,7 +155,7 @@ const Tabs = ({
       handleSelect(lastIndex, lastName)
     } else {
       currentFocusIndex.current = lastIndex
-      tabRefs.current[lastIndex].focus()
+      tabRefs.current[lastIndex]?.focus()
     }
   }, [autoActivate, handleSelect, tabNames, tabProps])
 
@@ -178,6 +178,11 @@ const Tabs = ({
                   active: index === currentIndex,
                   'aria-controls': `${tabIds[index]}-panel`,
                   id: `${tabIds[index]}-tab`,
+                  onFocus: (event: React.FocusEvent<HTMLLIElement>) => {
+                    // Re-entering the list with Tab bypasses handleSelect.
+                    currentFocusIndex.current = index
+                    tab.props.onFocus?.(event)
+                  },
                   onClick: () => handleSelect(index, tab.props.name),
                   onKeyDown: (event: React.KeyboardEvent) => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -326,6 +331,7 @@ function fallbackState(tabProps: TabProps[], reason: string) {
 }
 
 function getNextIndex(currentIndex: number, tabProps: TabProps[]) {
+  if (!tabProps[currentIndex]) currentIndex = 0
   let nextIndex = currentIndex < tabProps.length - 1 ? currentIndex + 1 : 0
   while (tabProps[nextIndex].disabled) {
     nextIndex = nextIndex < tabProps.length - 1 ? nextIndex + 1 : 0
@@ -335,6 +341,7 @@ function getNextIndex(currentIndex: number, tabProps: TabProps[]) {
 }
 
 function getPreviousIndex(currentIndex: number, tabProps: TabProps[]) {
+  if (!tabProps[currentIndex]) currentIndex = 0
   let previousIndex = currentIndex > 0 ? currentIndex - 1 : tabProps.length - 1
   while (tabProps[previousIndex].disabled) {
     previousIndex = previousIndex > 0 ? previousIndex - 1 : tabProps.length - 1

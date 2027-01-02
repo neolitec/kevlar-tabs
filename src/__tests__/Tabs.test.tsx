@@ -1,4 +1,7 @@
-import { act, cleanup } from '@testing-library/react'
+import { act, cleanup, render } from '@testing-library/react'
+import Tab from '../Tab'
+import TabList from '../TabList'
+import Tabs from '../Tabs'
 import userEvent from '@testing-library/user-event'
 import { byRole, byText } from 'testing-library-selector'
 import {
@@ -45,6 +48,40 @@ const ui = {
   loadingContent: byText('Loading...'),
   asyncContent: byText('Async content loaded'),
 }
+
+describe('keyboard navigation after the tab list shrinks', () => {
+  it.each([
+    ['ArrowLeft', 2, true],
+    ['ArrowRight', 3, false],
+  ] as const)(
+    'moves from the surviving active tab with %s',
+    async (key, count, autoActivate) => {
+      const user = userEvent.setup()
+      const tabs = (size: number) => (
+        <Tabs autoActivate={autoActivate}>
+          <TabList>
+            {['Tab 1', 'Tab 2', 'Tab 3', 'Tab 4', 'Tab 5']
+              .slice(0, size)
+              .map((label) => (
+                <Tab key={label}>{label}</Tab>
+              ))}
+          </TabList>
+        </Tabs>
+      )
+      const { rerender } = render(tabs(5))
+      await user.click(ui.tab5.get())
+      rerender(tabs(count))
+      await user.tab()
+      expect(ui.tab1.get()).toHaveFocus()
+      await user.keyboard(`{${key}}`)
+      if (!autoActivate) expect(ui.tab2.get()).toHaveFocus()
+      expect(ui.tab2.get()).toHaveAttribute(
+        'aria-selected',
+        String(autoActivate),
+      )
+    },
+  )
+})
 
 describe('Tabs', () => {
   beforeEach(() => {

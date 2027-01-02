@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useCallback, useId, useMemo, useRef, useState } from 'react'
-import { getTabProps } from './helpers/childrenUtils'
+import { getTabsElements } from './helpers/childrenUtils'
 import {
   isTabElement,
   isTabListElement,
@@ -55,7 +55,8 @@ const Tabs = ({
   const id = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const direction = useDirection(rootRef, dir)
-  const tabProps = useMemo(() => getTabProps(children), [children])
+  const tabs = useMemo(() => getTabsElements(children), [children])
+  const tabProps = useMemo(() => tabs.map((tab) => tab.props), [tabs])
   const tabNames = useMemo(() => tabProps.map((tab) => tab.name), [tabProps])
   // Derived, not a ref: reading and growing a ref during render is unsafe
   // under concurrent rendering. The ids are a pure function of the tab list.
@@ -69,17 +70,32 @@ const Tabs = ({
   )
   const currentFocusIndex = useRef(currentIndex)
 
-  // Compared as a string so that a children update producing an equal tab list
-  // does not reset the selected tab.
-  const tabNamesKey = tabNames.join(',')
-  const [previous, setPrevious] = useState({ selected, tabNamesKey })
+  // Named tabs can move independently of their position. For unnamed tabs,
+  // Children.toArray supplies the React key or a positional fallback.
+  const identities = useMemo(
+    () =>
+      tabs.map(({ key, props }) =>
+        props.name == null ? `key:${key}` : `name:${props.name}`,
+      ),
+    [tabs],
+  )
+  const [previous, setPrevious] = useState({ selected, identities })
+  const listChanged =
+    previous.identities.length !== identities.length ||
+    identities.some((identity, i) => identity !== previous.identities[i])
 
   // Adjusting state during render is React's documented alternative to
   // synchronising props into state from an effect: React re-runs the component
   // immediately, without committing the intermediate result or painting it.
-  if (previous.selected !== selected || previous.tabNamesKey !== tabNamesKey) {
-    setPrevious({ selected, tabNamesKey })
-    setSelected(computeState(tabProps, selected))
+  if (previous.selected !== selected || listChanged) {
+    setPrevious({ selected, identities })
+    const retainedIndex =
+      selected === undefined && previous.selected === undefined
+        ? identities.indexOf(previous.identities[currentIndex])
+        : -1
+    setSelected(
+      computeState(tabProps, retainedIndex >= 0 ? retainedIndex : selected),
+    )
   }
 
   const handleSelect = useCallback(
